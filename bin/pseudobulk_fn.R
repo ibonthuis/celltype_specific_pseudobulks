@@ -8,7 +8,7 @@
 
 sum_gene_expression <- function( count_matrix){ 
     if (is.null(ncol(count_matrix))) {
-       print("had less than 2 columns so not calculated, make sure count_matrix is not NULL")
+       print("No columns found so not calculated, make sure count_matrix is not NULL")
        return(NULL)
     } else {
         pseudo_counts <- rowSums(count_matrix)
