@@ -2,8 +2,8 @@ create_cell_counts_of_cell_types <- function(metadata, celltypes_list, counts_pe
   # Filter the metadata for T and Epithelial cell types, excluding unpaired patients
   # celltypes_list can be of class character, but the celltypes have to be separate
   metadata <- metadata %>%
-    filter(celltype %in% celltypes_list) %>%
-    filter(patient_ID != "unpaired")
+    filter(celltype %in% celltypes_list) #%>%
+  #  filter(patient_ID != "unpaired")
   
   # Get the identifiers for T and Epithelial cells
   idents_to_keep <- rownames(metadata)
@@ -13,9 +13,10 @@ create_cell_counts_of_cell_types <- function(metadata, celltypes_list, counts_pe
   
   # Filter counts_per_cell based on the identifiers
   counts_per_cell <- counts_per_cell[, colnames(counts_per_cell) %in% idents_to_keep]
-  
+
   # Return the filtered counts
-  return(counts_per_cell)
+
+  return(setNames(list(counts_per_cell), celltypes_list))
 }
 
 
@@ -29,9 +30,12 @@ filter_counts_by_nonzero_geneentries <- function(count_matrix, percent_of_cells)
     return(count_matrix)
 }
 
+
+# 04-12-2025 unpaired stuff may still be in there...
 meta_per_ct <- function(metadata, celltype_list){
     metadata_ct <- metadata %>%
-      dplyr::filter(celltype %in% celltype_list) %>%
-      dplyr::filter(patient_ID != "unpaired")
+      dplyr::filter(celltype %in% celltype_list) #%>%
+     # dplyr::filter(patient_ID != "unpaired")
     return(metadata_ct)
 }
+
