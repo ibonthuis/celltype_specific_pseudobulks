@@ -153,7 +153,7 @@ results <- purrr::pmap(combos, ~ meta_per_patient_and_tt(..1, ..2, ..3))
 #str(results)
 length(results)
 
-# This stuff below doesn't do shit
+# This stuff below doesn't do filtering, it's just reporting
 metadata_filtered <- map(results, ~ filter_metadata_50(.x))
 
 metadata_filtered_list <- Filter(Negate(is.null), metadata_filtered) # This filter is applied because it might leave the list empty when it doesn't pass 50 cells, with this function, the list removes the NULL entries
