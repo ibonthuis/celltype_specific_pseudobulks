@@ -207,21 +207,52 @@ filtered_counts_by_cellcount <- purrr::map(
 
 # head( rownames(filtered_metadata_cellcount))
 
-filter_sparsity <-  purrr::map(filtered_counts_by_cellcount, ~filter_counts_by_nonzero_geneentries(.x, 1))
+for (i in 1:length(filtered_counts_by_cellcount)) {
+   print(paste0("celltype is ", names(filtered_counts_by_cellcount)[[i]], " and rownumber", nrow(filtered_counts_by_cellcount[[i]])))
+}
+names(filtered_counts_by_cellcount)
+# filtered_t <- filtered_counts_by_cellcount[1]
+# str(filtered_t)
+
+# filter_t_sparsity <-  purrr::map(filtered_t, ~filter_counts_by_nonzero_geneentries(.x, 0.05)) # min 50 cells: 18030 genes  # min 100 cells: 18011
+# filter_t_sparsity <-  purrr::map(filtered_t, ~filter_counts_by_nonzero_geneentries(.x, 1)) # min 50 cells: 10591 genes  # min 100 cells: 10589
+# filter_t_sparsity <-  purrr::map(filtered_t, ~filter_counts_by_nonzero_geneentries(.x, 0.5)) # # min 50 cells: 12136  # min 100 cells: 12136
+
+
+# TO DO: instead of filtering by sparsity in this step, filter by protein-coding genes
+# Only later filter for non-zero genes.
+
+filter_sparsity <-  purrr::map(filtered_counts_by_cellcount, ~filter_counts_by_nonzero_geneentries(.x, 0.5))
 #ncol(filter_sparsity[[1]]) #incl myeloid cells 104030
 #see_filtered <- purrr::map(filtered_counts, ~filter_counts_by_nonzero_geneentries(.x, 1))
 
-
+for (i in 1:length(filter_sparsity)) {
+   print(paste0(nrow(filter_sparsity[[i]])))
+}
 # filtered_sparsity <- unlist(filter_sparsity)
 # cm_all <- flatten(filtered_sparsity)
 #cm_all <- do.call(cbind, filter_sparsity)
 
-print(paste0("; Which directory is the home directory?", getwd()))
+print(paste0("; This directory is the home directory:", getwd()))
 #setwd("/storage/kuijjerarea/ine/projects/BRCA_SINGLECELL_TO_PSEUDOBULK/celltype_specific_pseudobulks/results_04122025")
 save(
     filter_sparsity,
     file = OUTPUT_FILT_COUNTS #301 MB for c("CD8NK", "T", "Epithelial")
 )
+
+# TO DO: implement the below in snakemake and make it possible to call them with the wildcard in the next script.
+# # Assign each list element to a separate variable
+# list_element_1 <- filter_sparsity[[1]]
+# list_element_2 <- filter_sparsity[[2]]
+# list_element_3 <- filter_sparsity[[3]]
+
+# # Save all three variables in the same RData file
+# save(
+#   list_element_1,
+#   list_element_2,
+#   list_element_3,
+#   file = OUTPUT_FILT_COUNTS
+# )
 
 
 fwrite(

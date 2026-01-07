@@ -59,6 +59,7 @@ FILTERED_METADATA_TSV = os.path.join(FILTERED_COUNTMATRIX_OUTPUT_DIR, "metadata_
 PSEUDOBULKS_RDATA = os.path.join(FILTERED_COUNTMATRIX_OUTPUT_DIR, "pseudobulks_list.RData")
 PSEUDOBULK_METADATA_TSV = os.path.join(FILTERED_COUNTMATRIX_OUTPUT_DIR, "pseudobulk_metadata.tsv")
 PSEUDOBULK_PER_CELLTYPE = os.path.join(BASE_OUTPUT_DIR, "{celltypes}", "pseudobulk_normalized.tsv")
+CELLTYPE_SPECIFIC_METADATA_TSV = os.path.join(BASE_OUTPUT_DIR, "{celltypes}", "pseudobulk_metadata.tsv")
 #LIONESS_NPY = os.path.join(SUBSAMPLES_BASE_DIR, "{subsample_run}", "{celltypes}", "network", "lioness.npy")
 # COPIED_PARAMS = os.path.join(SUBSAMPLES_BASE_DIR, "{subsample_run}", "{celltypes}", "params.yml")
 # #GENES_TO_FILTER_TXT = os.path.join(SUBSAMPLES_BASE_DIR, "genes_to_filter_{celltypes}.txt")
@@ -74,7 +75,8 @@ rule all:
         FILTERED_METADATA_TSV, \
         PSEUDOBULKS_RDATA, \
         PSEUDOBULK_METADATA_TSV, \
-        expand(PSEUDOBULK_PER_CELLTYPE, celltypes = CELLTYPES)
+        expand(PSEUDOBULK_PER_CELLTYPE, celltypes = CELLTYPES), \
+        expand(CELLTYPE_SPECIFIC_METADATA_TSV, celltypes = CELLTYPES)
         #LIST_OF_SUBSAMPLES_COUNT_RDATA, \
 
        # expand(LIST_OF_SUBSAMPLES_COUNT_RDATA, subsample_run = RUN_NR), \
@@ -127,7 +129,7 @@ rule create_count_matrix:
 
 rule create_pseudobulk:
     """
-    This rule creates pseudobulk from single cell count matrix/matrices, prepped in the create_countmatrix rule. It takes all the subsamples of one subsampling run as input and creates pseudobulk for every patient and aggregates them by cell type, the celltype as defined by the wildcard. A pseudobulk per celltype is stored in the RData file. 
+    This rule creates pseudobulk from single cell count matrix/matrices, prepped in the create_countmatrix rule. It creates pseudobulk for every patient and aggregates them by cell type, the celltype as defined by the wildcard. A pseudobulk per celltype is stored in the RData file. 
     """
     input:
         count_matrix_per_celltype = FILTERED_COUNTMATRIX_RDATA, \
@@ -155,13 +157,14 @@ rule create_pseudobulk:
 
 rule prep_pseudobulk:
     """
-    This rule creates pseudobulk from single cell count matrices, prepped in the run_subsampling rule. It takes all the subsamples of one subsampling run as input and creates pseudobulk for every patient and aggregates them by cell type, the celltype as defined by the wildcard. A pseudobulk per celltype is stored in the RData file. 
+    This rule normalizes pseudobulk counts, prepped in the create_pseudobulk rule. 
     """
     input:
         pseudobulks_list = PSEUDOBULKS_RDATA, \
         filtered_metadata = PSEUDOBULK_METADATA_TSV
     output:
-        normalized_pseudobulks_per_ct = PSEUDOBULK_PER_CELLTYPE
+        normalized_pseudobulks_per_ct = PSEUDOBULK_PER_CELLTYPE, \
+        celltype_specific_metadata = CELLTYPE_SPECIFIC_METADATA_TSV
     message:
         "; normalizing"
     params:

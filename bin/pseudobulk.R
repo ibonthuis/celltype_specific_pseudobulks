@@ -67,11 +67,13 @@ PSEUDOBULK_OUTPUT <- opt$pseudobulk_output
 
 
 ## Debug
-#COUNTMATRIX_PER_CELLTYPE <- "/storage/kuijjerarea/ine/projects/BRCA_SINGLECELL_TO_PSEUDOBULK/celltype_specific_pseudobulks/snakemake_results_50cells/countmatrix_filtered/countmatrix_filtered.RData"
+COUNTMATRIX_PER_CELLTYPE <- "/storage/kuijjerarea/ine/projects/BRCA_SINGLECELL_TO_PSEUDOBULK/celltype_specific_pseudobulks/snakemake_results_50cells/countmatrix_filtered/countmatrix_filtered.RData"
 # COUNTMATRIX_PER_CELLTYPE <- "/storage/kuijjerarea/ine/projects/BRCA_SINGLECELL_TO_PSEUDOBULK/celltype_specific_pseudobulks/results_04122025/count_matrix.RData"
 # METADATA <- "/storage/kuijjerarea/ine/projects/BRCA_SINGLECELL_TO_PSEUDOBULK/celltype_specific_pseudobulks/results_04122025/metadata_single_cells_filtered.tsv"
-# setwd("/storage/kuijjerarea/ine/projects/BRCA_SINGLECELL_TO_PSEUDOBULK/celltype_specific_pseudobulks")
+setwd("/storage/kuijjerarea/ine/projects/BRCA_SINGLECELL_TO_PSEUDOBULK/celltype_specific_pseudobulks")
 # PSEUDOBULK_OUTPUT <- "/storage/kuijjerarea/ine/projects/BRCA_SINGLECELL_TO_PSEUDOBULK/celltype_specific_pseudobulks/results_10122025/pseudobulks_list.RData"
+PSEUDOBULK_OUTPUT <- "/storage/kuijjerarea/ine/projects/BRCA_SINGLECELL_TO_PSEUDOBULK/celltype_specific_pseudobulks/results_16122025/pseudobulks_list.RData"
+
 # OUTPUT_PSEUDO_METADATA <- "/storage/kuijjerarea/ine/projects/BRCA_SINGLECELL_TO_PSEUDOBULK/celltype_specific_pseudobulks/results_10122025/pseudobulk_metadata.tsv"
 # # SUBSAMPLES_LIST <- "/storage/kuijjerarea/ine/projects/BRCA_SINGLECELL_TO_PSEUDOBULK/celltype_specific_pseudobulks/snakemake_results/subsampled/subsamples.RData"
 # SUBSAMPLES_LIST <- "/storage/kuijjerarea/ine/projects/BRCA_SINGLECELL_TO_PSEUDOBULK/celltype_specific_pseudobulks/non_subsampled_pseudobulk_T/not_subsampled_list_pp_tt.RData"

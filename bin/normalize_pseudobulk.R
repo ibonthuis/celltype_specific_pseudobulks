@@ -94,13 +94,13 @@ metadata <- metadata %>%
     TRUE ~ tumor_type))
 
 
-metadata$pat_tt_ct <- paste(metadata$patientID, metadata$tt_matchingcolumns, metadata$celltype, sep = "_")
+metadata$sample_name <- paste(metadata$patientID, metadata$tt_matchingcolumns, metadata$celltype, sep = "_")
 
 # #for (i in 1:length(pseudo)) {
   ct_pseudobulk <- pseudo[[celltype]] 
   # length(colnames(ct_pseudobulk))
    colnames(ct_pseudobulk)
-  metadata_sub <- metadata[metadata$pat_tt_ct %in% colnames(ct_pseudobulk), ]
+  metadata_sub <- metadata[metadata$sample_name %in% colnames(ct_pseudobulk), ]
   # nrow(metadata_sub)
   group_factor <- metadata_sub$tumor_type
   pseudo_norm <- edgeR::DGEList(counts = ct_pseudobulk, group = factor(group_factor))
@@ -125,7 +125,14 @@ metadata$pat_tt_ct <- paste(metadata$patientID, metadata$tt_matchingcolumns, met
   col.names = TRUE#, 
   #row.names = TRUE
   )
+  
+  fwrite(metadata_sub,
+  file.path(dir_path, "pseudobulk_metadata.tsv"),  
+  sep = "\t", 
+  col.names = TRUE
+  )
 
 #}
 
 #  #head(pseudobulks[[1]])
+
