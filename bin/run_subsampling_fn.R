@@ -21,8 +21,8 @@ create_cell_counts_of_cell_types <- function(metadata, celltypes_list, counts_pe
 
 meta_per_ct <- function(metadata, celltype_list){
     metadata_ct <- metadata %>%
-      dplyr::filter(celltype %in% celltype_list) %>%
-      dplyr::filter(patient_ID != "unpaired")
+      dplyr::filter(celltype %in% celltype_list) #%>%
+      #dplyr::filter(patient_ID != "unpaired")
     return(metadata_ct)
 }
 
@@ -83,6 +83,10 @@ meta_per_patient_and_tt <- function(patient, tumor_type, cell_type_index) {
 }
 
 filter_metadata_100 <- function(metadata_per_subset) {
+  # this function actually does nothing other than warn you if the number of rows of the metadata of the subset is smaller than 100. Then it returns null, in that case, the user can filter the returned df 
+  # I used metadata_filtered <- map(results, ~ filter_metadata_100(.x))) followed by:
+  # metadata_filtered_list <- Filter(Negate(is.null), metadata_filtered)
+
   if (nrow(metadata_per_subset) < 100) {
      metadata_per_subset <- NULL
     print(paste0(unique(metadata_per_subset$patient_ID), " has less than 100 ", unique(metadata_per_subset$celltype), " cells" ))
@@ -94,6 +98,21 @@ filter_metadata_100 <- function(metadata_per_subset) {
   return(metadata_per_subset)
 }
 
+filter_metadata_50 <- function(metadata_per_subset) {
+  # this function actually does nothing other than warn you if the number of rows of the metadata of the subset is smaller than 100. Then it returns null, in that case, the user can filter the returned df 
+  # I used metadata_filtered <- map(results, ~ filter_metadata_100(.x))) followed by:
+  # metadata_filtered_list <- Filter(Negate(is.null), metadata_filtered)
+
+  if (nrow(metadata_per_subset) < 50) {
+     metadata_per_subset <- NULL
+    print(paste0(unique(metadata_per_subset$patient_ID), " has less than 50 ", unique(metadata_per_subset$celltype), " cells" ))
+
+   } 
+   #else {
+  #    print(paste0(unique(metadata_per_subset$patient_ID), " has more than 100 ", unique(metadata_per_subset$celltype), " cells" ))
+  # }
+  return(metadata_per_subset)
+}
 
 # I want to filter the count matrix for the celltypes as well, because then in the final function it doesn't load all the unnecessary cells like Fibroblasts
 filter_count_matrix <- function(count_matrix, metadata_per_ct, celltype_list) {
@@ -129,3 +148,17 @@ make_subsample_count_matrix <- function(filtered_metadata_ct_pp, counts, nr_of_c
   return(setNames(list(sampled_df), patient_id))
 }
 
+make_patient_specific_count_matrix <- function(filtered_metadata_ct_pp, counts){ # , OUTPUT_DIR
+  # metadata must be already filtered for celltype
+  idents_to_keep <- filtered_metadata_ct_pp$V1
+  patient_id <- paste(unique(filtered_metadata_ct_pp$patient_ID), unique(filtered_metadata_ct_pp$GroupID), unique(filtered_metadata_ct_pp$celltype), sep = "_")
+  print(patient_id)
+
+ # file_path <- file.path(OUTPUT_DIR, paste0(name, ".RData"))
+ # print(file_path)
+
+ # print(paste0(idents_to_keep[1:5]))
+  counts_ct_pp <- counts[, colnames(counts) %in% idents_to_keep] 
+
+  return(setNames(list(counts_ct_pp), patient_id))
+}
