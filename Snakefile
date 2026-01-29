@@ -38,6 +38,7 @@ FILTERED_COUNTMATRIX_OUTPUT_DIR = os.path.join(BASE_OUTPUT_DIR, "countmatrix_fil
 ## Input files ##
 INPUT_SEURAT = os.path.join(DATA_DIR, "singlecell.RData")
 INPUT_YAML = os.path.join(YAML_DIR, "params.yml")
+INPUT_DISCOVERY_DATA = os.path.join(DATA_DIR, "discovery_indegrees.csv")
 
 ## Other inputs ##
 CELLTYPES = config["celltypes"]
@@ -104,7 +105,8 @@ rule create_count_matrix:
         File containing a filtered count matrix, and hopefully in the future also subsampled count_matrices (as a list or other format) in RData format   
     """
     input:
-        seurat = INPUT_SEURAT
+        seurat = INPUT_SEURAT,
+        discovery_data = INPUT_DISCOVERY_DATA
     output:
         filtered_counts = FILTERED_COUNTMATRIX_RDATA, \
         filtered_metadata = FILTERED_METADATA_TSV
@@ -120,6 +122,7 @@ rule create_count_matrix:
         echo $celltype_list 
         Rscript {params.bin}/create_count_matrix.R \
             -s {input.seurat} \
+            -d {input.discovery_data} \
             -c $celltype_list \
             -o {output.filtered_metadata} \
             -r {output.filtered_counts}

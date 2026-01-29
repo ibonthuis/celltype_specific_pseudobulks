@@ -62,10 +62,13 @@ OUTPUT_PATH <- opt$output_file
 #CELLTYPE <- opt$celltypes
 #class(CELLTYPE)
 #CELLTYPE
-# Debug
+
+## Debug
 # PSEUDOBULKS_LIST <- "/storage/kuijjerarea/ine/projects/BRCA_SINGLECELL_TO_PSEUDOBULK/celltype_specific_pseudobulks/results_10122025/pseudobulks_list.RData"
 # METADATA <- "/storage/kuijjerarea/ine/projects/BRCA_SINGLECELL_TO_PSEUDOBULK/celltype_specific_pseudobulks/results_10122025/pseudobulk_metadata.tsv"
 
+## Functions
+source("bin/pseudobulk_fn.R")
 
 #print(OUTPUT_PATH)
 # Split the string by slashes
@@ -106,11 +109,12 @@ metadata$sample_name <- paste(metadata$patientID, metadata$tt_matchingcolumns, m
   pseudo_norm <- edgeR::DGEList(counts = ct_pseudobulk, group = factor(group_factor))
 
   pseudo_norm <- normLibSizes(pseudo_norm)
-  pseudo_norm$samples
+ # pseudo_norm$samples
   pseudo_norm_cpm <- cpm(pseudo_norm)
   pseudo_norm_cpm <- round(pseudo_norm_cpm, 3)
   pseudo_norm_cpm <- as.data.table(pseudo_norm_cpm)
   pseudo_norm_cpm$genes <- pseudo_norm$genes
+  head(pseudo_norm_cpm)
 
 # Ensure the gene_column is first, followed by all other columns
   pseudo_norm_cpm <- pseudo_norm_cpm[, c("genes", setdiff(colnames(pseudo_norm_cpm), "genes")), with = FALSE]
@@ -119,11 +123,17 @@ metadata$sample_name <- paste(metadata$patientID, metadata$tt_matchingcolumns, m
  # print(paste0("Number of columns for celltype: ", CT, " is ", ncol(pseudo_norm_cpm)))
   #dir.create(OUTPUT_PATH, showWarnings = FALSE, recursive = TRUE)
 
+# 20260120 Filter genes that are absent in the pseudobulk
+pseudo_norm_cpm <- as.data.frame(pseudo_norm_cpm)
+rownames(pseudo_norm_cpm) <- pseudo_norm_cpm$genes
+pseudo_norm_cpm$genes <- NULL
+pseudo_norm_cpm <- filter_genecount_zero(pseudo_norm_cpm)
+
   fwrite(pseudo_norm_cpm, 
   file.path(dir_path, "pseudobulk_normalized.tsv"), 
   sep = "\t", 
-  col.names = TRUE#, 
-  #row.names = TRUE
+  col.names = TRUE, 
+  row.names = TRUE
   )
   
   fwrite(metadata_sub,

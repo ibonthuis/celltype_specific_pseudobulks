@@ -27,12 +27,12 @@ option_list <- list(
         default = NULL,
         help = "Path to the seurat file in RData format.",
         metavar = "character"),
-    # optparse::make_option(
-    #     c("-m", "--metadata"),
-    #     type = "character",
-    #     default = NULL,
-    #     help = "Path to the metadata file.",
-    #     metavar = "character"),
+    optparse::make_option(
+        c("-d", "--discoverydata"),
+        type = "character",
+        default = NULL,
+        help = "Path to the discovery data file.",
+        metavar = "character"),
     optparse::make_option(
         c("-c", "--celltypes"),
         type = "character",
@@ -64,20 +64,22 @@ SEURAT <- opt$seuratobject
 CELLTYPES <- opt$celltypes
 OUTPUT_FILT_METADATA <- opt$filtered_metadata
 OUTPUT_FILT_COUNTS <- opt$filtered_counts
+DISCOVERY_DATA <- opt$discoverydata
 
 ## Debug
-# SEURAT <- "/storage/kuijjerarea/ine/projects/BRCA_SINGLECELL_TO_PSEUDOBULK/celltype_specific_pseudobulks/data/input_data/singlecell.RData"
-# CELLTYPES <- list("T", "Epithelial", "Myeloid")
+SEURAT <- "/storage/kuijjerarea/ine/projects/BRCA_SINGLECELL_TO_PSEUDOBULK/celltype_specific_pseudobulks/data/input_data/singlecell.RData"
+CELLTYPES <- list("T", "Epithelial", "Myeloid")
 # OUTPUT_FILT_COUNTS <- "count_matrix.RData"
 # OUTPUT_FILT_METADATA <- "metadata_single_cells_filtered.tsv"
-# # When running it outside of snakemake RUN THIS line, and comment out line 101 list_of_celltypes <- str_split_1(CELLTYPES, ",")
+DISCOVERY_DATA <- "/storage/kuijjerarea/ine/projects/BRCA_SINGLECELL_TO_PSEUDOBULK/celltype_specific_pseudobulks/data/input_data/discovery_indegrees.csv"
+# When running it outside of snakemake RUN THIS line, and comment out line 101 list_of_celltypes <- str_split_1(CELLTYPES, ",")
 # OUTPUT_PATH <- "test"
 # setwd("/storage/kuijjerarea/ine/projects/BRCA_SINGLECELL_TO_PSEUDOBULK/celltype_specific_pseudobulks")
 # dir.create(OUTPUT_PATH, showWarnings = FALSE, recursive = TRUE)
 
 ## Functions
 source("bin/create_count_matrix_fn.R")
-
+#setwd("celltype_specific_pseudobulks")
 ## Create output directory
 #dir.create(OUTPUT_DIR, showWarnings = FALSE, recursive = TRUE)
 
@@ -97,6 +99,9 @@ the_theme <- ggplot2::theme_set(
 )
 
 ## Computing
+discovery_data <- fread(DISCOVERY_DATA)
+print(colnames(discovery_data)[1:5])
+genes_to_filter <- discovery_data$V1
 ALL <- get(load(SEURAT))
 count_matrix <- LayerData(ALL, assay = "RNA", layer = "counts")
 nrow(count_matrix)
@@ -152,6 +157,8 @@ if(class(CELLTYPES) == "character"){
 # print(paste0(class(list_of_celltypes)))
 # print(paste0(list_of_celltypes))
 
+count_matrix <- count_matrix[rownames(count_matrix) %in% genes_to_filter, ]
+nrow(count_matrix) # 15105
 
 # Filter count_matrix for cell types of interest
 #filtered_counts <- create_cell_counts_of_cell_types(metadata, list_of_celltypes, count_matrix)
@@ -166,6 +173,8 @@ filtered_counts <- unlist(filtered_counts)
 
 #filtered_counts_genes <- filter_counts_by_nonzero_geneentries(filtered_counts, 1)
 #nrow(filtered_counts_genes)
+# ncol(filtered_counts[[1]])
+# filtered_by_sparsity <- purrr::map(filtered_counts, ~filter_counts_by_nonzero_geneentries(.x, 1))
 
 
 filtered_metadata <- meta_per_ct(metadata, list_of_celltypes)
@@ -210,7 +219,7 @@ filtered_counts_by_cellcount <- purrr::map(
 for (i in 1:length(filtered_counts_by_cellcount)) {
    print(paste0("celltype is ", names(filtered_counts_by_cellcount)[[i]], " and rownumber", nrow(filtered_counts_by_cellcount[[i]])))
 }
-names(filtered_counts_by_cellcount)
+#names(filtered_counts_by_cellcount)
 # filtered_t <- filtered_counts_by_cellcount[1]
 # str(filtered_t)
 
@@ -222,12 +231,12 @@ names(filtered_counts_by_cellcount)
 # TO DO: instead of filtering by sparsity in this step, filter by protein-coding genes
 # Only later filter for non-zero genes.
 
-filter_sparsity <-  purrr::map(filtered_counts_by_cellcount, ~filter_counts_by_nonzero_geneentries(.x, 0.5))
+#filter_sparsity <-  purrr::map(filtered_counts_by_cellcount, ~filter_counts_by_nonzero_geneentries(.x, 0.5))
 #ncol(filter_sparsity[[1]]) #incl myeloid cells 104030
 #see_filtered <- purrr::map(filtered_counts, ~filter_counts_by_nonzero_geneentries(.x, 1))
 
-for (i in 1:length(filter_sparsity)) {
-   print(paste0(nrow(filter_sparsity[[i]])))
+for (i in 1:length(filtered_counts_by_cellcount)) {
+   print(paste0(names(filtered_counts_by_cellcount[i]), nrow(filtered_counts_by_cellcount[[i]])))
 }
 # filtered_sparsity <- unlist(filter_sparsity)
 # cm_all <- flatten(filtered_sparsity)
@@ -235,8 +244,10 @@ for (i in 1:length(filter_sparsity)) {
 
 print(paste0("; This directory is the home directory:", getwd()))
 #setwd("/storage/kuijjerarea/ine/projects/BRCA_SINGLECELL_TO_PSEUDOBULK/celltype_specific_pseudobulks/results_04122025")
+
+
 save(
-    filter_sparsity,
+    filtered_counts_by_cellcount,
     file = OUTPUT_FILT_COUNTS #301 MB for c("CD8NK", "T", "Epithelial")
 )
 

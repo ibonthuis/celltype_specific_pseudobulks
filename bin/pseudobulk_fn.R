@@ -159,3 +159,7 @@ divide_into_patient_specific_count_matrices <- function(filtered_metadata_ct_pp,
     return(setNames(list(counts_subset), ct))
 }
 
+filter_genecount_zero <- function(bulk) {
+  bulk <- bulk[rowSums(bulk) != 0,]
+  return(bulk)
+}

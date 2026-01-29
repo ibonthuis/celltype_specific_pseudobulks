@@ -4,7 +4,7 @@ bin: "bin"
 ## Input
 data_dir: "data/input_data"
 yaml_dir: "data/yaml_script"
-celltypes: ["T", "CD8NK", "Epithelial"]
+celltypes: ["T", "Epithelial", "Myeloid"]
 subsample_run: ["subsample_run1", "subsample_run2", "subsample_run3", "subsample_run4", "subsample_run5", "subsample_run6", "subsample_run7", "subsample_run8", "subsample_run9", "subsample_run10"]
 #celltypes: ["CD8NK"]
 #subsample_run: ["subsample_run1"]
@@ -13,7 +13,7 @@ python_container: "docker://rtpop/hedgehog-run:1.0"
 
 
 ## Results directory:
-output_dir: "snakemake_results"
+output_dir: "snakemake_results_20260120_genefilter_dd_exclzero"
 
 
 
@@ -40,5 +40,5 @@ generate:
 
   # The following commands are used if you specified "lioness" for the "method" arg
   compute: cpu # Whether to use "gpu" or "cpu" for computing LIONESS networks
-  ncores: 5 # Number of cores to use for calculating LIONESS networks. Must be less than or equal to the number of samples.
+  ncores: 8 # Number of cores to use for calculating LIONESS networks. Must be less than or equal to the number of samples.
   lionessfilepath: "SUBSAMPLES_BASE_DIR/{subsample_run}/{celltype}/network/lioness_networks.npy" # Path to the lioness output file to be created. Must have a .npy extension.
