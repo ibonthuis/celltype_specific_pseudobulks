@@ -26,3 +26,12 @@ results_*
 count_matrix.RData
 metadata_single*
 params.yml
+remake*
+per_patient_bulk
+data_2025*
+
+
+# Newly added files to ignore
+bin/compare_singlecell_metadata.R
+bin/for_remake_20260218.R
+bin/pseudobulk_patient.R
