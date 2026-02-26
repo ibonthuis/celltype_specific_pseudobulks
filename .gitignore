@@ -35,3 +35,6 @@ data_2025*
 bin/compare_singlecell_metadata.R
 bin/for_remake_20260218.R
 bin/pseudobulk_patient.R
+whole_pseudo_20260226
+bin/create_count_matrix_whole.R
+bin/pseudobulk_whole.R

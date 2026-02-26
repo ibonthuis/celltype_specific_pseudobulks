@@ -42,3 +42,22 @@ meta_per_ct <- function(metadata, celltype_list){
     return(metadata_ct)
 }
 
+
+create_cell_counts_per_patient_tt <- function(metadata, sample_list, counts_per_cell) {
+  # Filter the metadata for T and Epithelial cell types, excluding unpaired patients
+  # celltypes_list can be of class character, but the celltypes have to be separate
+  metadata <- metadata %>%
+    filter(patient_metprim %in% sample_list)
+  
+  idents_to_keep <- rownames(metadata)
+  
+  # Print the count of identified cells
+  cat("; Number of cell identifiers for ", paste0(sample_list), length(idents_to_keep), "\n")
+  
+  # Filter counts_per_cell based on the identifiers
+  counts_per_cell <- counts_per_cell[, colnames(counts_per_cell) %in% idents_to_keep]
+
+  # Return the filtered counts
+
+  return(setNames(list(counts_per_cell), sample_list))
+}

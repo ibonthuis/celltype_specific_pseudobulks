@@ -67,11 +67,11 @@ OUTPUT_FILT_COUNTS <- opt$filtered_counts
 DISCOVERY_DATA <- opt$discoverydata
 
 ## Debug
-SEURAT <- "/storage/kuijjerarea/ine/projects/BRCA_SINGLECELL_TO_PSEUDOBULK/celltype_specific_pseudobulks/data/input_data/singlecell.RData"
-CELLTYPES <- list("T", "Epithelial", "Myeloid")
-# OUTPUT_FILT_COUNTS <- "count_matrix.RData"
-# OUTPUT_FILT_METADATA <- "metadata_single_cells_filtered.tsv"
-DISCOVERY_DATA <- "/storage/kuijjerarea/ine/projects/BRCA_SINGLECELL_TO_PSEUDOBULK/celltype_specific_pseudobulks/data/input_data/discovery_indegrees.csv"
+# SEURAT <- "/storage/kuijjerarea/ine/projects/BRCA_SINGLECELL_TO_PSEUDOBULK/celltype_specific_pseudobulks/data/input_data/singlecell.RData"
+# CELLTYPES <- list("T", "Epithelial", "Myeloid")
+# # OUTPUT_FILT_COUNTS <- "count_matrix.RData"
+# # OUTPUT_FILT_METADATA <- "metadata_single_cells_filtered.tsv"
+# DISCOVERY_DATA <- "/storage/kuijjerarea/ine/projects/BRCA_SINGLECELL_TO_PSEUDOBULK/celltype_specific_pseudobulks/data/input_data/discovery_indegrees.csv"
 # When running it outside of snakemake RUN THIS line, and comment out line 101 list_of_celltypes <- str_split_1(CELLTYPES, ",")
 # OUTPUT_PATH <- "test"
 # setwd("/storage/kuijjerarea/ine/projects/BRCA_SINGLECELL_TO_PSEUDOBULK/celltype_specific_pseudobulks")
@@ -127,12 +127,12 @@ metadata <- metadata %>%
   mutate(groupid_new = case_when(
     GroupID == "LymphNode" ~ "Metastasis",
     TRUE ~ GroupID  # Keep Primary as Primary 
-  )) %>%
-  mutate(patient_ID = case_when(
-    SampleID == "GSM5457202" ~ "patient21_unpaired",
-    SampleID == "GSM5457211" ~ "patient22_unpaired",
-    TRUE ~ patient_ID  # Keep Primary as Primary
-  ))
+  )) #%>%
+  # mutate(patient_ID = case_when(
+  #   SampleID == "GSM5457202" ~ "patient21_unpaired",
+  #   SampleID == "GSM5457211" ~ "patient22_unpaired",
+  #   TRUE ~ patient_ID  # Keep Primary as Primary
+  # ))
 
 unique(metadata$patient_ID)
 #metadata$patient_metprim <- paste(metadata$patient_ID, metadata$groupid_new, sep = "_") # This I didn't use down there
@@ -183,10 +183,10 @@ filtered_metadata <- meta_per_ct(metadata, list_of_celltypes)
 numberofcells <- as.data.frame(table(filtered_metadata$patient_name))
 
 
-lessthan50 <- numberofcells[ numberofcells$Freq > 50, ]
-#nrow(lessthan50)
+lessthan100 <- numberofcells[ numberofcells$Freq > 100, ]
+#nrow(lessthan100)
 
-filtered_metadata_cellcount <- filtered_metadata[filtered_metadata$patient_name %in% lessthan50$Var1, ]
+filtered_metadata_cellcount <- filtered_metadata[filtered_metadata$patient_name %in% lessthan100$Var1, ]
 nrow(filtered_metadata)
 nrow(filtered_metadata_cellcount) # Filteres 730 rows in the metadata, and 35 patient-sample-ct combos (Epithelial, Myeloid and T cell)
 
